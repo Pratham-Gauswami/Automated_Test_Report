@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Reporting Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        
+        .passed { color: #10b981; }
+        .failed { color: #ef4444; }
+        .skipped { color: #f59e0b; }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+        
+        tr:hover {
+            background: #f9fafb;
+        }
+        
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .badge-passed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .badge-failed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .badge-skipped {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .severity-high {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        
+        .refresh-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 Automated Test Reporting Dashboard</h1>
+            <p class="subtitle">Real-time monitoring of sensor faults & preventive maintenance scenarios</p>
+            <button class="refresh-btn" onclick="refreshData()">🔄 Refresh Data</button>
+        </header>
+        
+        <div id="loading" class="loading">Loading dashboard...</div>
+        
+        <div id="dashboard" style="display: none;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Tests</div>
+                    <div class="stat-value" id="total-tests">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Passed</div>
+                    <div class="stat-value passed" id="passed-tests">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Failed</div>
+                    <div class="stat-value failed" id="failed-tests">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Skipped</div>
+                    <div class="stat-value skipped" id="skipped-tests">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pass Rate</div>
+                    <div class="stat-value" id="pass-rate">0%</div>
+                </div>
+            </div>
+            
+            <div class="charts-container">
+                <div class="chart-card">
+                    <div class="chart-title">Test Results by Category</div>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-title">Test Execution Trend (24h)</div>
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="table-card">
+                <div class="chart-title">Critical Failures - Sensor Faults</div>
+                <table id="failures-table">
+                    <thead>
+                        <tr>
+                            <th>Test Name</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Severity</th>
+                            <th>Error Message</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let categoryChart, trendChart;
+        
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/dashboard-stats');
+                const data = await response.json();
+                
+                // Update stats
+                document.getElementById('total-tests').textContent = data.total_tests;
+                document.getElementById('passed-tests').textContent = data.passed;
+                document.getElementById('failed-tests').textContent = data.failed;
+                document.getElementById('skipped-tests').textContent = data.skipped;
+                document.getElementById('pass-rate').textContent = data.pass_rate + '%';
+                
+                // Category chart
+                const categoryLabels = Object.keys(data.category_stats);
+                const categoryData = {
+                    labels: categoryLabels,
+                    datasets: [
+                        {
+                            label: 'Passed',
+                            data: categoryLabels.map(cat => data.category_stats[cat].passed),
+                            backgroundColor: '#10b981'
+                        },
+                        {
+                            label: 'Failed',
+                            data: categoryLabels.map(cat => data.category_stats[cat].failed),
+                            backgroundColor: '#ef4444'
+                        },
+                        {
+                            label: 'Skipped',
+                            data: categoryLabels.map(cat => data.category_stats[cat].skipped),
+                            backgroundColor: '#f59e0b'
+                        }
+                    ]
+                };
+                
+                if (categoryChart) categoryChart.destroy();
+                categoryChart = new Chart(document.getElementById('categoryChart'), {
+                    type: 'bar',
+                    data: categoryData,
+                    options: {
+                        responsive: true,
+                        scales: {
+                            x: { stacked: true },
+                            y: { stacked: true }
+                        }
+                    }
+                });
+                
+                // Trend chart
+                const trendData = {
+                    labels: data.trend_data.map(d => d.hour),
+                    datasets: [
+                        {
+                            label: 'Passed',
+                            data: data.trend_data.map(d => d.passed),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            fill: true
+                        },
+                        {
+                            label: 'Failed',
+                            data: data.trend_data.map(d => d.failed),
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            fill: true
+                        }
+                    ]
+                };
+                
+                if (trendChart) trendChart.destroy();
+                trendChart = new Chart(document.getElementById('trendChart'), {
+                    type: 'line',
+                    data: trendData,
+                    options: {
+                        responsive: true,
+                        tension: 0.3
+                    }
+                });
+                
+                // Failures table
+                const tbody = document.querySelector('#failures-table tbody');
+                tbody.innerHTML = '';
+                data.critical_failures.forEach(test => {
+                    const row = tbody.insertRow();
+                    row.innerHTML = `
+                        <td>${test.name}</td>
+                        <td>${test.subcategory}</td>
+                        <td><span class="status-badge badge-${test.status}">${test.status}</span></td>
+                        <td><span class="severity-${test.severity}">${test.severity}</span></td>
+                        <td>${test.error_message || 'N/A'}</td>
+                        <td>${new Date(test.timestamp).toLocaleString()}</td>
+                    `;
+                });
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('loading').textContent = 'Error loading dashboard';
+            }
+        }
+        
+        async function refreshData() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            
+            await fetch('/api/refresh-data', { method: 'POST' });
+            await loadDashboard();
+        }
+        
+        loadDashboard();
+    </script>
+</body>
+</html>

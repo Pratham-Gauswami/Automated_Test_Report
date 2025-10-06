@@ -565,8 +565,8 @@ in the Software without restriction...
 ## 📞 Contact & Support
 
 - **GitHub Issues**: [Report bugs or request features](https://github.com/yourusername/test-dashboard/issues)
-- **Email**: your.email@example.com
-- **LinkedIn**: [Your Profile](https://linkedin.com/in/yourprofile)
+- **Email**: prathamg2612@gmail.com
+- **LinkedIn**: [Your Profile](https://www.linkedin.com/in/pratham-goswami-331aa7240/)
 
 ---
 
@@ -608,7 +608,7 @@ This project demonstrates:
 
 **⭐ Star this repository if you find it helpful!**
 
-Made with ❤️ by [Your Name]
+Made with ❤️ by [Pratham Gauswami]
 
 [⬆ Back to Top](#-automated-test-reporting-dashboard)
 
